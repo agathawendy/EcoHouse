@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="pt-BR" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EcoHouse</title>
+  
+  <!-- External Dependencies -->
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="/_sdk/data_sdk.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link rel="shortcut icon" href="icons8-casa-32.png" type="image/x-icon">
+  
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  
+  <!-- CSS específico do morador -->
+  <link rel="stylesheet" href="morador.css">
+</head>
+<body class="h-full bg-slate-50">
+  <!-- ==================== SCRIPT DE PROTEÇÃO SIMPLIFICADO ==================== -->
+  <script>
+    (function() {
+      console.log('🔒 Verificando acesso do morador...');
+      
+      try {
+        // Verifica se está logado
+        const userData = sessionStorage.getItem('currentUser');
+        console.log('📦 Dados da sessão:', userData ? 'Encontrados' : 'Não encontrados');
+        
+        if (!userData) {
+          console.log('❌ Não logado - redirecionando para login');
+          window.location.href = 'index.html';
+          return;
+        }
+        
+        // Converte para objeto
+        const user = JSON.parse(userData);
+        console.log('👤 Usuário:', { nome: user.name, tipo: user.userType });
+        
+        // Verifica se é morador
+        if (user.userType !== 'morador') {
+          console.log('⚠️ Tipo incorreto:', user.userType);
+          
+          if (user.userType === 'sindico') {
+            window.location.href = 'sindicoco.html';
+          } else if (user.userType === 'admin') {
+            window.location.href = 'admin.html';
+          } else {
+            window.location.href = 'index.html';
+          }
+          return;
+        }
+        
+        // Salva para uso global
+        window.currentUser = user;
+        console.log('✅ Acesso permitido para:', user.name);
+        
+      } catch (erro) {
+        console.error('💥 Erro na autenticação:', erro);
+        window.location.href = 'index.html';
+      }
+    })();
+  </script>
+
+  <div class="flex h-full">
+    <!-- Sidebar -->
+    <div class="sidebar w-64 bg-gradient-to-b from-slate-900 to-slate-800 text-white p-6 fixed h-full overflow-y-auto">
+      <div class="flex items-center gap-3 mb-8">
+        <div class="w-10 h-10 bg-emerald-500 rounded-xl flex items-center justify-center">
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+          </svg>
+        </div>
+        <div>
+          <h2 class="font-bold text-lg">EcoHouse</h2>
+          <p class="text-xs text-emerald-300" id="user-unit">Carregando...</p>
+        </div>
+      </div>
+      
+      <nav class="space-y-2">
+        <a href="#" onclick="showSection('dashboard')" class="flex items-center gap-3 px-4 py-3 bg-emerald-600/20 text-emerald-400 rounded-xl">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+          </svg>
+          <span>Dashboard</span>
+        </a>
+        <a href="#" onclick="showSection('historico')" class="flex items-center gap-3 px-4 py-3 text-slate-300 hover:bg-white/5 rounded-xl transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+          </svg>
+          <span>Histórico</span>
+        </a>
+        <a href="#" onclick="showSection('alertas')" class="flex items-center gap-3 px-4 py-3 text-slate-300 hover:bg-white/5 rounded-xl transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+          <span>Alertas</span>
+          <span class="ml-auto bg-red-500 text-white text-xs px-2 py-1 rounded-full" id="alert-badge">3</span>
+        </a>
+        <a href="#" onclick="showSection('comunicados')" class="flex items-center gap-3 px-4 py-3 text-slate-300 hover:bg-white/5 rounded-xl transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+          </svg>
+          <span>Comunicados</span>
+        </a>
+      </nav>
+      
+      <div class="absolute bottom-6 left-6 right-6">
+        <button onclick="logout()" class="flex items-center gap-3 px-4 py-3 text-slate-300 hover:bg-white/5 rounded-xl transition w-full">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+          </svg>
+          <span>Sair</span>
+        </button>
+      </div>
+    </div>
+    
+    <!-- Main Content -->
+    <div class="ml-64 flex-1 p-8 overflow-y-auto">
+      <!-- Header -->
+      <div class="flex justify-between items-center mb-8">
+        <div>
+          <h1 class="text-3xl font-bold text-slate-800" id="page-title">Meu Dashboard</h1>
+          <p class="text-slate-500" id="welcome-message">Carregando...</p>
+        </div>
+        <div class="flex items-center gap-4">
+          <div class="bg-white p-2 rounded-xl shadow-sm">
+            <span class="text-sm text-slate-500" id="current-date"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- DASHBOARD SECTION -->
+      <div id="dashboard-section" class="space-y-6">
+        <!-- Cards de Consumo -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Card Energia -->
+          <div class="bg-white rounded-xl p-6 shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+              <div class="flex items-center gap-3">
+                <div class="w-12 h-12 bg-amber-100 rounded-xl flex items-center justify-center">
+                  <svg class="w-6 h-6 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                  </svg>
+                </div>
+                <div>
+                  <h3 class="font-semibold text-slate-800">Energia Elétrica</h3>
+                  <p class="text-sm text-slate-500">Consumo mensal</p>
+                </div>
+              </div>
+              <span class="text-2xl font-bold text-amber-600" id="consumo-energia">245 kWh</span>
+            </div>
+            
+            <!-- Barra de progresso -->
+            <div class="space-y-2">
+              <div class="flex justify-between text-sm">
+                <span class="text-slate-500">Meta: 300 kWh</span>
+                <span class="text-slate-700 font-medium">82%</span>
+              </div>
+              <div class="w-full bg-slate-200 rounded-full h-2">
+                <div class="bg-amber-500 h-2 rounded-full" style="width: 82%"></div>
+              </div>
+              <p class="text-xs text-emerald-600 mt-2">✓ 55 kWh abaixo da meta</p>
+            </div>
+          </div>
+
+          <!-- Card Água -->
+          <div class="bg-white rounded-xl p-6 shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+              <div class="flex items-center gap-3">
+                <div class="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center">
+                  <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 2l.78.78C16.44 6.3 20 9.87 20 14c0 4.42-3.58 8-8 8s-8-3.58-8-8c0-4.13 3.56-7.7 7.22-11.22L12 2z" />
+                  </svg>
+                </div>
+                <div>
+                  <h3 class="font-semibold text-slate-800">Água</h3>
+                  <p class="text-sm text-slate-500">Consumo mensal</p>
+                </div>
+              </div>
+              <span class="text-2xl font-bold text-blue-600" id="consumo-agua">12.5 m³</span>
+            </div>
+            
+            <!-- Barra de progresso -->
+            <div class="space-y-2">
+              <div class="flex justify-between text-sm">
+                <span class="text-slate-500">Meta: 15 m³</span>
+                <span class="text-slate-700 font-medium">83%</span>
+              </div>
+              <div class="w-full bg-slate-200 rounded-full h-2">
+                <div class="bg-blue-500 h-2 rounded-full" style="width: 83%"></div>
+              </div>
+              <p class="text-xs text-emerald-600 mt-2">✓ 2.5 m³ abaixo da meta</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Histórico e Comparativo -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Comparativo com meses anteriores -->
+          <div class="lg:col-span-2 bg-white rounded-xl p-6 shadow-sm">
+            <h3 class="font-semibold text-slate-800 mb-4">Comparativo Mensal</h3>
+            <div class="h-64 flex items-end justify-between gap-2" id="grafico-consumo">
+              <!-- Barras do gráfico -->
+              <div class="flex-1 flex flex-col items-center">
+                <div class="w-full bg-amber-100 rounded-t-lg" style="height: 100px"></div>
+                <span class="text-xs mt-2 text-slate-500">Jan</span>
+                <span class="text-xs font-medium">245</span>
+              </div>
+              <div class="flex-1 flex flex-col items-center">
+                <div class="w-full bg-amber-200 rounded-t-lg" style="height: 120px"></div>
+                <span class="text-xs mt-2 text-slate-500">Fev</span>
+                <span class="text-xs font-medium">289</span>
+              </div>
+              <div class="flex-1 flex flex-col items-center">
+                <div class="w-full bg-amber-300 rounded-t-lg" style="height: 140px"></div>
+                <span class="text-xs mt-2 text-slate-500">Mar</span>
+                <span class="text-xs font-medium">312</span>
+              </div>
+              <div class="flex-1 flex flex-col items-center">
+                <div class="w-full bg-amber-400 rounded-t-lg" style="height: 110px"></div>
+                <span class="text-xs mt-2 text-slate-500">Abr</span>
+                <span class="text-xs font-medium">278</span>
+              </div>
+              <div class="flex-1 flex flex-col items-center">
+                <div class="w-full bg-amber-500 rounded-t-lg" style="height: 95px"></div>
+                <span class="text-xs mt-2 text-slate-500">Mai</span>
+                <span class="text-xs font-medium">245</span>
+              </div>
+              <div class="flex-1 flex flex-col items-center">
+                <div class="w-full bg-amber-600 rounded-t-lg" style="height: 85px"></div>
+                <span class="text-xs mt-2 text-slate-500">Jun</span>
+                <span class="text-xs font-medium">210</span>
+              </div>
+            </div>
+            <p class="text-xs text-slate-400 mt-4 text-center">Consumo em kWh - Últimos 6 meses</p>
+          </div>
+
+          <!-- Dicas de Economia -->
+          <div class="bg-gradient-to-br from-emerald-50 to-teal-50 rounded-xl p-6 shadow-sm">
+            <h3 class="font-semibold text-slate-800 mb-4">Dicas de Economia</h3>
+            <div class="space-y-3">
+              <div class="flex items-start gap-3">
+                <div class="w-8 h-8 bg-emerald-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                  💡
+                </div>
+                <p class="text-sm text-slate-600">Troque lâmpadas por LED e economize até 80%</p>
+              </div>
+              <div class="flex items-start gap-3">
+                <div class="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                  🚿
+                </div>
+                <p class="text-sm text-slate-600">Banhos de 5 minutos economizam 30% de água</p>
+              </div>
+              <div class="flex items-start gap-3">
+                <div class="w-8 h-8 bg-amber-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                  🔌
+                </div>
+                <p class="text-sm text-slate-600">Tire aparelhos da tomada quando não estiver usando</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- HISTÓRICO SECTION -->
+      <div id="historico-section" class="hidden space-y-6">
+        <h2 class="text-xl font-semibold text-slate-800 mb-4">Histórico de Consumo</h2>
+        
+        <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+          <table class="w-full">
+            <thead class="bg-slate-50">
+              <tr>
+                <th class="text-left p-4 text-sm font-semibold text-slate-600">Mês</th>
+                <th class="text-left p-4 text-sm font-semibold text-slate-600">Energia (kWh)</th>
+                <th class="text-left p-4 text-sm font-semibold text-slate-600">Água (m³)</th>
+                <th class="text-left p-4 text-sm font-semibold text-slate-600">Valor</th>
+                <th class="text-left p-4 text-sm font-semibold text-slate-600">Status</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y">
+              <tr>
+                <td class="p-4">Junho/2024</td>
+                <td class="p-4">210</td>
+                <td class="p-4">12.5</td>
+                <td class="p-4">R$ 187,50</td>
+                <td class="p-4"><span class="px-2 py-1 bg-green-100 text-green-600 rounded-full text-xs">Pago</span></td>
+              </tr>
+              <tr>
+                <td class="p-4">Maio/2024</td>
+                <td class="p-4">245</td>
+                <td class="p-4">14.2</td>
+                <td class="p-4">R$ 215,80</td>
+                <td class="p-4"><span class="px-2 py-1 bg-green-100 text-green-600 rounded-full text-xs">Pago</span></td>
+              </tr>
+              <tr>
+                <td class="p-4">Abril/2024</td>
+                <td class="p-4">278</td>
+                <td class="p-4">15.8</td>
+                <td class="p-4">R$ 242,30</td>
+                <td class="p-4"><span class="px-2 py-1 bg-green-100 text-green-600 rounded-full text-xs">Pago</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ALERTAS SECTION -->
+      <div id="alertas-section" class="hidden space-y-6">
+        <h2 class="text-xl font-semibold text-slate-800 mb-4">Alertas</h2>
+        
+        <div class="space-y-3">
+          <div class="bg-red-50 border-l-4 border-red-500 p-4 rounded-r-lg">
+            <div class="flex items-start gap-3">
+              <div class="w-8 h-8 bg-red-100 rounded-lg flex items-center justify-center text-red-600">⚠️</div>
+              <div>
+                <h4 class="font-semibold text-red-800">Consumo elevado detectado</h4>
+                <p class="text-sm text-red-600">Seu consumo de energia está 25% acima da média do condomínio</p>
+                <span class="text-xs text-red-400 mt-1 block">Hoje às 14:30</span>
+              </div>
+            </div>
+          </div>
+          
+          <div class="bg-amber-50 border-l-4 border-amber-500 p-4 rounded-r-lg">
+            <div class="flex items-start gap-3">
+              <div class="w-8 h-8 bg-amber-100 rounded-lg flex items-center justify-center text-amber-600">💧</div>
+              <div>
+                <h4 class="font-semibold text-amber-800">Vazamento suspeito</h4>
+                <p class="text-sm text-amber-600">Consumo de água noturno acima do normal. Verifique torneiras</p>
+                <span class="text-xs text-amber-400 mt-1 block">Ontem às 23:15</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- COMUNICADOS SECTION -->
+      <div id="comunicados-section" class="hidden space-y-6">
+        <h2 class="text-xl font-semibold text-slate-800 mb-4">Comunicados do Síndico</h2>
+        
+        <div class="space-y-3">
+          <div class="bg-white p-4 rounded-xl shadow-sm">
+            <div class="flex items-start gap-3">
+              <div class="w-10 h-10 bg-emerald-100 rounded-full flex items-center justify-center flex-shrink-0">
+                <span class="text-emerald-600 font-semibold">S</span>
+              </div>
+              <div class="flex-1">
+                <div class="flex justify-between items-start">
+                  <h4 class="font-semibold text-slate-800">Manutenção programada</h4>
+                  <span class="text-xs text-slate-400">2 dias atrás</span>
+                </div>
+                <p class="text-sm text-slate-600 mt-1">Neste sábado haverá manutenção na caixa d'água das 8h às 12h.</p>
+                <p class="text-xs text-slate-400 mt-2">Síndico - João</p>
+              </div>
+            </div>
+          </div>
+          
+          <div class="bg-white p-4 rounded-xl shadow-sm">
+            <div class="flex items-start gap-3">
+              <div class="w-10 h-10 bg-emerald-100 rounded-full flex items-center justify-center flex-shrink-0">
+                <span class="text-emerald-600 font-semibold">S</span>
+              </div>
+              <div class="flex-1">
+                <div class="flex justify-between items-start">
+                  <h4 class="font-semibold text-slate-800">Assembleia geral</h4>
+                  <span class="text-xs text-slate-400">5 dias atrás</span>
+                </div>
+                <p class="text-sm text-slate-600 mt-1">Assembleia para discussão do orçamento anual dia 30/06 às 19h.</p>
+                <p class="text-xs text-slate-400 mt-2">Síndico - João</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hide">
+    <div class="toast-content">
+      <div class="toast-icon">✓</div>
+      <div class="toast-message"></div>
+    </div>
+    <button class="toast-close" onclick="closeToast()">×</button>
+    <div class="toast-progress"></div>
+  </div>
+
+  <!-- Funções do Morador -->
+  <script>
+    // ==================== FUNÇÕES DO MORADOR ====================
+    
+    // Função de logout
+    function logout() {
+      sessionStorage.removeItem('currentUser');
+      window.location.href = 'index.html';
+    }
+    
+    // Função para mostrar seções
+    function showSection(section) {
+      // Esconde todas as seções
+      const sections = ['dashboard', 'historico', 'alertas', 'comunicados'];
+      sections.forEach(s => {
+        const element = document.getElementById(`${s}-section`);
+        if (element) element.classList.add('hidden');
+      });
+      
+      // Mostra a seção selecionada
+      const selectedSection = document.getElementById(`${section}-section`);
+      if (selectedSection) selectedSection.classList.remove('hidden');
+      
+      // Atualiza título
+      const titles = {
+        'dashboard': 'Meu Dashboard',
+        'historico': 'Histórico de Consumo',
+        'alertas': 'Alertas',
+        'comunicados': 'Comunicados'
+      };
+      document.getElementById('page-title').innerHTML = titles[section] || 'EcoHouse';
+    }
+    
+    // Função para fechar toast
+    function closeToast() {
+      const toast = document.getElementById('toast');
+      toast.classList.remove('show');
+      toast.classList.add('hide');
+    }
+    
+    // Inicialização quando a página carrega
+    document.addEventListener('DOMContentLoaded', () => {
+      console.log('🚀 Página do morador carregada');
+      
+      if (window.currentUser) {
+        // Atualiza informações na tela
+        document.getElementById('welcome-message').innerHTML = `Bem-vindo, ${window.currentUser.name}`;
+        document.getElementById('user-unit').innerHTML = window.currentUser.unit || 'Morador';
+        document.getElementById('current-date').innerHTML = new Date().toLocaleDateString('pt-BR', { 
+          weekday: 'long', 
+          year: 'numeric', 
+          month: 'long', 
+          day: 'numeric' 
+        });
+      }
+    });
+    
+    // Expõe funções globalmente
+    window.showSection = showSection;
+    window.logout = logout;
+    window.closeToast = closeToast;
+  </script>
+</body>
+</html>

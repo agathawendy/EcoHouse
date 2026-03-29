@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="pt-BR" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EcoHouse</title>
+  
+  <!-- External Dependencies -->
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="/_sdk/data_sdk.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  
+  <!-- CSS -->
+  <link rel="stylesheet" href="style.css">
+  
+  <!-- REMOVIDO: estilo que escondia a opção de síndico -->
+</head>
+<body class="h-full font-sans bg-gradient-to-br from-slate-900 via-slate-800 to-emerald-900 text-slate-800 overflow-auto">
+  
+  <div id="app" class="h-full w-full">
+
+    <!-- ==================== TELA DE LOGIN/REGISTRO ==================== -->
+    <div id="auth-screen" class="h-full w-full flex">
+      <!-- Left Panel - Branding -->
+      <div class="hidden lg:flex lg:w-1/2 bg-gradient-to-br from-emerald-600 to-teal-700 p-12 flex-col justify-between relative overflow-hidden">
+        <div class="absolute inset-0 opacity-10">
+          <svg class="w-full h-full" viewbox="0 0 100 100" preserveaspectratio="none">
+            <defs>
+              <pattern id="grid" width="10" height="10" patternunits="userSpaceOnUse">
+                <path d="M 10 0 L 0 0 0 10" fill="none" stroke="white" stroke-width="0.5" />
+              </pattern>
+            </defs>
+            <rect width="100" height="100" fill="url(#grid)" />
+          </svg>
+        </div>
+        
+        <div class="relative z-10">
+          <div class="flex items-center gap-3 mb-8">
+            <div class="w-14 h-14 bg-white/20 rounded-2xl flex items-center justify-center glow-effect">
+              <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+              </svg>
+            </div>
+            <div>
+              <h1 id="brand-title" class="text-3xl font-bold text-white">EcoHouse</h1>
+              <p id="brand-tagline" class="text-emerald-100 text-sm">Gestão Inteligente de Recursos</p>
+            </div>
+          </div>
+        </div>
+        
+        <div class="relative z-10 space-y-8">
+          <div class="animate-slide-in" style="animation-delay: 0.1s">
+            <div class="flex items-center gap-4 text-white/90">
+              <div class="w-12 h-12 bg-white/10 rounded-xl flex items-center justify-center">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                </svg>
+              </div>
+              <div>
+                <h3 class="font-semibold">Monitoramento em Tempo Real</h3>
+                <p class="text-sm text-emerald-100">Acompanhe consumo de água e energia</p>
+              </div>
+            </div>
+          </div>
+          
+          <div class="animate-slide-in" style="animation-delay: 0.2s">
+            <div class="flex items-center gap-4 text-white/90">
+              <div class="w-12 h-12 bg-white/10 rounded-xl flex items-center justify-center">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </div>
+              <div>
+                <h3 class="font-semibold">Gestão Financeira</h3>
+                <p class="text-sm text-emerald-100">Cobranças e pagamentos automatizados</p>
+              </div>
+            </div>
+          </div>
+          
+          <div class="animate-slide-in" style="animation-delay: 0.3s">
+            <div class="flex items-center gap-4 text-white/90">
+              <div class="w-12 h-12 bg-white/10 rounded-xl flex items-center justify-center">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                </svg>
+              </div>
+              <div>
+                <h3 class="font-semibold">Selo Sustentável</h3>
+                <p class="text-sm text-emerald-100">Reconhecimento para unidades eficientes</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="relative z-10 text-emerald-100 text-sm">
+          <p>© 2024 EcoHouse. Transformando dados em sustentabilidade.</p>
+        </div>
+      </div>
+      
+      <!-- Right Panel - Auth Forms -->
+      <div class="w-full lg:w-1/2 flex items-center justify-center p-8 bg-slate-50">
+        <div class="w-full max-w-md">
+          <!-- Login Form -->
+          <div id="login-form" class="animate-fade-in">
+            <div class="lg:hidden mb-8 text-center">
+              <div class="inline-flex items-center gap-3 mb-4">
+                <div class="w-12 h-12 bg-emerald-600 rounded-xl flex items-center justify-center">
+                  <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                  </svg>
+                </div>
+                <span class="text-2xl font-bold gradient-text">EcoHouse</span>
+              </div>
+            </div>
+            
+            <h2 class="text-3xl font-bold text-slate-800 mb-2">Bem-vindo de volta</h2>
+            <p class="text-slate-500 mb-8">Entre na sua conta para continuar</p>
+            
+            <form id="login-form-element" class="space-y-5">
+              <div>
+                <label class="block text-sm font-medium text-slate-700 mb-2">E-mail</label>
+                <input type="email" id="login-email" required class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all" placeholder="seu@email.com">
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-slate-700 mb-2">Senha</label>
+                <input type="password" id="login-password" required class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all" placeholder="••••••••">
+              </div>
+              <button type="submit" id="login-btn" class="w-full py-3.5 bg-emerald-600 text-white font-semibold rounded-xl hover:bg-emerald-700 transition-all transform hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-emerald-600/30">
+                Entrar
+              </button>
+            </form>
+            
+            <div class="mt-8 text-center">
+              <p class="text-slate-500">Não tem uma conta? <button onclick="showRegister()" class="text-emerald-600 font-semibold hover:underline">Cadastre-se</button></p>
+            </div>
+          </div>
+          
+          <!-- Register Form -->
+          <div id="register-form" class="hidden animate-fade-in">
+            <h2 class="text-3xl font-bold text-slate-800 mb-2">Criar conta</h2>
+            <p class="text-slate-500 mb-8">Preencha os dados para começar</p>
+            
+            <form id="register-form-element" class="space-y-4">
+              <div>
+                <label class="block text-sm font-medium text-slate-700 mb-2">Nome completo</label>
+                <input type="text" id="register-name" required class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all" placeholder="Seu nome">
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-slate-700 mb-2">E-mail</label>
+                <input type="email" id="register-email" required class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all" placeholder="seu@email.com">
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-slate-700 mb-2">Senha</label>
+                <input type="password" id="register-password" required minlength="6" class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all" placeholder="Mínimo 6 caracteres">
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-slate-700 mb-2">Tipo de usuário</label>
+                <select id="register-type" required class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all">
+                  <option value="">Selecione...</option>
+                  <option value="morador">Morador</option>
+                  <option value="sindico">Síndico</option> <!-- Opção do síndico ADICIONADA -->
+                  <option value="admin">Administrador</option>
+                </select>
+              </div>
+              
+              <!-- Campos específicos para morador -->
+              <div id="morador-fields" class="hidden space-y-4">
+                <div>
+                  <label class="block text-sm font-medium text-slate-700 mb-2">Unidade</label>
+                  <input type="text" id="register-unit" class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all" placeholder="Ex: Apt 101, Bloco A">
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-slate-700 mb-2">Condomínio</label>
+                  <input type="text" id="register-condominio" class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all" placeholder="Digite o nome do condomínio">
+                  <p class="text-xs text-slate-400 mt-1">Digite o nome completo do seu condomínio</p>
+                </div>
+              </div>
+              
+              <button type="submit" id="register-btn" class="w-full py-3.5 bg-emerald-600 text-white font-semibold rounded-xl hover:bg-emerald-700 transition-all transform hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-emerald-600/30">
+                Criar conta
+              </button>
+            </form>
+            
+            <div class="mt-8 text-center">
+              <p class="text-slate-500">Já tem uma conta? <button onclick="showLogin()" class="text-emerald-600 font-semibold hover:underline">Entrar</button></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hide">
+    <div class="toast-content">
+      <div class="toast-icon">✓</div>
+      <div class="toast-message"></div>
+    </div>
+    <button class="toast-close" onclick="closeToast()">×</button>
+    <div class="toast-progress"></div>
+  </div>
+  
+  <!-- Tailwind Configuration -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+  
+  <!-- JavaScript - Ordem CORRETA: auth.js primeiro, depois script.js -->
+  <script src="auth.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

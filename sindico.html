@@ -1,0 +1,1042 @@
+<!doctype html>
+<html lang="pt-BR" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EcoHouse</title>
+  
+  <!-- External Dependencies -->
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="/_sdk/data_sdk.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <!-- NOVO: Script de propostas -->
+<script src="propostas.js"></script>
+  <link rel="shortcut icon" href="icons8-casa-32.png" type="image/x-icon">
+  <!-- Biblioteca para gerar PDF -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<!-- Biblioteca para gerar Excel -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  
+  <!-- CSS específico do síndico -->
+  <link rel="stylesheet" href="sindicoco.css">
+</head>
+<body class="h-full bg-slate-50">
+  <!-- ==================== SCRIPT DE PROTEÇÃO SIMPLIFICADO ==================== -->
+  <script>
+    (function() {
+      console.log('🔒 Verificando acesso do síndico...');
+      
+      try {
+        // Verifica se está logado
+        const userData = sessionStorage.getItem('currentUser');
+        console.log('📦 Dados da sessão:', userData ? 'Encontrados' : 'Não encontrados');
+        
+        if (!userData) {
+          console.log('❌ Não logado - redirecionando para login');
+          window.location.href = 'index.html';
+          return;
+        }
+        
+        // Converte para objeto
+        const user = JSON.parse(userData);
+        console.log('👤 Usuário:', { nome: user.name, tipo: user.userType });
+        
+        // Verifica se é síndico
+        if (user.userType !== 'sindico') {
+          console.log('⚠️ Tipo incorreto:', user.userType);
+          
+          if (user.userType === 'morador') {
+            window.location.href = 'morador.html';
+          } else if (user.userType === 'admin') {
+            window.location.href = 'admin.html';
+          } else {
+            window.location.href = 'index.html';
+          }
+          return;
+        }
+        
+        // Salva para uso global
+        window.currentUser = user;
+        console.log('✅ Acesso permitido para:', user.name);
+        
+      } catch (erro) {
+        console.error('💥 Erro na autenticação:', erro);
+        window.location.href = 'index.html';
+      }
+    })();
+  </script>
+
+  <div class="flex h-full">
+    <!-- Sidebar -->
+    <div class="sidebar w-64 bg-gradient-to-b from-slate-900 to-slate-800 text-white p-6 fixed h-full overflow-y-auto">
+      <div class="flex items-center gap-3 mb-8">
+        <div class="w-10 h-10 bg-emerald-500 rounded-xl flex items-center justify-center">
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+          </svg>
+        </div>
+        <div>
+          <h2 class="font-bold text-lg">EcoHouse</h2>
+          <p class="text-xs text-emerald-300" id="user-role">Carregando...</p>
+        </div>
+      </div>
+      
+      <nav class="space-y-2">
+        <a href="#" onclick="showSection('dashboard')" class="flex items-center gap-3 px-4 py-3 bg-emerald-600/20 text-emerald-400 rounded-xl">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+          </svg>
+          <span>Dashboard</span>
+        </a>
+        <a href="#" onclick="showSection('residencias')" class="flex items-center gap-3 px-4 py-3 text-slate-300 hover:bg-white/5 rounded-xl transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+          </svg>
+          <span>Residências</span>
+        </a>
+        <a href="#" onclick="showSection('consumo')" class="flex items-center gap-3 px-4 py-3 text-slate-300 hover:bg-white/5 rounded-xl transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+          </svg>
+          <span>Consumo por Unidade</span>
+        </a>
+        <a href="#" onclick="showSection('comparativo')" class="flex items-center gap-3 px-4 py-3 text-slate-300 hover:bg-white/5 rounded-xl transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+          </svg>
+          <span>Comparativo</span>
+        </a>
+        <a href="#" onclick="showSection('comunicados')" class="flex items-center gap-3 px-4 py-3 text-slate-300 hover:bg-white/5 rounded-xl transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+          </svg>
+          <span>Comunicados</span>
+        </a>
+        <a href="#" onclick="showSection('relatorios')" class="flex items-center gap-3 px-4 py-3 text-slate-300 hover:bg-white/5 rounded-xl transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+          <span>Relatórios</span>
+        </a>
+        <!-- NOVO ITEM: Propor Melhoria -->
+        <a href="#" onclick="showSection('propostas')" class="flex items-center gap-3 px-4 py-3 text-slate-300 hover:bg-white/5 rounded-xl transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+          </svg>
+          <span>Propor Melhoria</span>
+        </a>
+      </nav>
+      
+      <div class="absolute bottom-6 left-6 right-6">
+        <button onclick="logout()" class="flex items-center gap-3 px-4 py-3 text-slate-300 hover:bg-white/5 rounded-xl transition w-full">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+          </svg>
+          <span>Sair</span>
+        </button>
+      </div>
+    </div>
+    
+    <!-- Main Content -->
+    <div class="ml-64 flex-1 p-8 overflow-y-auto">
+      <!-- Header -->
+      <div class="flex justify-between items-center mb-8">
+        <div>
+          <h1 class="text-3xl font-bold text-slate-800" id="page-title">Dashboard do Condomínio</h1>
+          <p class="text-slate-500" id="welcome-message">Carregando...</p>
+        </div>
+        <div class="flex items-center gap-4">
+          <div class="bg-white p-2 rounded-xl shadow-sm">
+            <span class="text-sm text-slate-500" id="current-date"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- DASHBOARD SECTION -->
+      <div id="dashboard-section" class="space-y-6">
+        <!-- Stats Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div class="bg-white rounded-xl p-6 shadow-sm">
+            <div class="flex items-center justify-between mb-2">
+              <div class="w-12 h-12 bg-emerald-100 rounded-xl flex items-center justify-center">
+                <svg class="w-6 h-6 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </div>
+              <span class="text-xs font-semibold text-emerald-600 bg-emerald-50 px-2 py-1 rounded-full">Total</span>
+            </div>
+            <h3 class="text-2xl font-bold text-slate-800">48</h3>
+            <p class="text-sm text-slate-500">Unidades</p>
+          </div>
+          
+          <div class="bg-white rounded-xl p-6 shadow-sm">
+            <div class="flex items-center justify-between mb-2">
+              <div class="w-12 h-12 bg-amber-100 rounded-xl flex items-center justify-center">
+                <svg class="w-6 h-6 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                </svg>
+              </div>
+              <span class="text-xs font-semibold text-amber-600 bg-amber-50 px-2 py-1 rounded-full">Mês</span>
+            </div>
+            <h3 class="text-2xl font-bold text-slate-800">12.450 kWh</h3>
+            <p class="text-sm text-slate-500">Energia total</p>
+          </div>
+          
+          <div class="bg-white rounded-xl p-6 shadow-sm">
+            <div class="flex items-center justify-between mb-2">
+              <div class="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center">
+                <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 2l.78.78C16.44 6.3 20 9.87 20 14c0 4.42-3.58 8-8 8s-8-3.58-8-8c0-4.13 3.56-7.7 7.22-11.22L12 2z" />
+                </svg>
+              </div>
+              <span class="text-xs font-semibold text-blue-600 bg-blue-50 px-2 py-1 rounded-full">Mês</span>
+            </div>
+            <h3 class="text-2xl font-bold text-slate-800">425 m³</h3>
+            <p class="text-sm text-slate-500">Água total</p>
+          </div>
+          
+          <div class="bg-white rounded-xl p-6 shadow-sm">
+            <div class="flex items-center justify-between mb-2">
+              <div class="w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center">
+                <svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </div>
+              <span class="text-xs font-semibold text-purple-600 bg-purple-50 px-2 py-1 rounded-full">Meta</span>
+            </div>
+            <h3 class="text-2xl font-bold text-slate-800">-12%</h3>
+            <p class="text-sm text-slate-500">vs mês anterior</p>
+          </div>
+        </div>
+
+        <!-- Consumo por Bloco -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-white rounded-xl p-6 shadow-sm">
+            <h3 class="font-semibold text-slate-800 mb-4">Consumo por Bloco</h3>
+            <div class="space-y-3">
+              <div class="flex items-center justify-between p-3 bg-slate-50 rounded-lg">
+                <div>
+                  <p class="font-medium">Bloco A</p>
+                  <p class="text-xs text-slate-500">12 unidades</p>
+                </div>
+                <div class="text-right">
+                  <p class="font-bold text-amber-600">4.230 kWh</p>
+                  <p class="text-xs text-slate-500">energia</p>
+                </div>
+                <div class="text-right">
+                  <p class="font-bold text-blue-600">142 m³</p>
+                  <p class="text-xs text-slate-500">água</p>
+                </div>
+              </div>
+              
+              <div class="flex items-center justify-between p-3 bg-slate-50 rounded-lg">
+                <div>
+                  <p class="font-medium">Bloco B</p>
+                  <p class="text-xs text-slate-500">12 unidades</p>
+                </div>
+                <div class="text-right">
+                  <p class="font-bold text-amber-600">3.890 kWh</p>
+                  <p class="text-xs text-slate-500">energia</p>
+                </div>
+                <div class="text-right">
+                  <p class="font-bold text-blue-600">128 m³</p>
+                  <p class="text-xs text-slate-500">água</p>
+                </div>
+              </div>
+              
+              <div class="flex items-center justify-between p-3 bg-slate-50 rounded-lg">
+                <div>
+                  <p class="font-medium">Bloco C</p>
+                  <p class="text-xs text-slate-500">12 unidades</p>
+                </div>
+                <div class="text-right">
+                  <p class="font-bold text-amber-600">4.120 kWh</p>
+                  <p class="text-xs text-slate-500">energia</p>
+                </div>
+                <div class="text-right">
+                  <p class="font-bold text-blue-600">135 m³</p>
+                  <p class="text-xs text-slate-500">água</p>
+                </div>
+              </div>
+              
+              <div class="flex items-center justify-between p-3 bg-slate-50 rounded-lg">
+                <div>
+                  <p class="font-medium">Bloco D</p>
+                  <p class="text-xs text-slate-500">12 unidades</p>
+                </div>
+                <div class="text-right">
+                  <p class="font-bold text-amber-600">4.450 kWh</p>
+                  <p class="text-xs text-slate-500">energia</p>
+                </div>
+                <div class="text-right">
+                  <p class="font-bold text-blue-600">148 m³</p>
+                  <p class="text-xs text-slate-500">água</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Top Consumidores -->
+          <div class="bg-white rounded-xl p-6 shadow-sm">
+            <h3 class="font-semibold text-slate-800 mb-4">Maiores Consumidores</h3>
+            <div class="space-y-3">
+              <div class="flex items-center gap-3 p-2">
+                <div class="w-8 h-8 bg-red-100 rounded-full flex items-center justify-center text-red-600 font-bold">
+                  1
+                </div>
+                <div class="flex-1">
+                  <p class="font-medium">Apt 204 - Bloco B</p>
+                  <p class="text-xs text-slate-500">João Silva</p>
+                </div>
+                <div class="text-right">
+                  <p class="font-bold text-amber-600">487 kWh</p>
+                  <p class="text-xs text-red-500">+32% acima da média</p>
+                </div>
+              </div>
+              
+              <div class="flex items-center gap-3 p-2">
+                <div class="w-8 h-8 bg-orange-100 rounded-full flex items-center justify-center text-orange-600 font-bold">
+                  2
+                </div>
+                <div class="flex-1">
+                  <p class="font-medium">Apt 301 - Bloco A</p>
+                  <p class="text-xs text-slate-500">Maria Oliveira</p>
+                </div>
+                <div class="text-right">
+                  <p class="font-bold text-amber-600">456 kWh</p>
+                  <p class="text-xs text-orange-500">+24% acima da média</p>
+                </div>
+              </div>
+              
+              <div class="flex items-center gap-3 p-2">
+                <div class="w-8 h-8 bg-amber-100 rounded-full flex items-center justify-center text-amber-600 font-bold">
+                  3
+                </div>
+                <div class="flex-1">
+                  <p class="font-medium">Apt 102 - Bloco C</p>
+                  <p class="text-xs text-slate-500">Carlos Santos</p>
+                </div>
+                <div class="text-right">
+                  <p class="font-bold text-amber-600">423 kWh</p>
+                  <p class="text-xs text-amber-500">+15% acima da média</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RESIDÊNCIAS SECTION -->
+      <div id="residencias-section" class="hidden space-y-6">
+        <div class="flex justify-between items-center">
+          <h2 class="text-xl font-semibold text-slate-800">🏠 Gerenciar Residências</h2>
+          <button onclick="abrirModalResidencia()" class="px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 flex items-center gap-2">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+            </svg>
+            Nova Residência
+          </button>
+        </div>
+
+        <!-- Filtros -->
+        <div class="bg-white p-4 rounded-xl shadow-sm flex flex-wrap gap-4">
+          <select id="filtro-bloco" class="border border-slate-300 rounded-lg px-3 py-2 text-sm">
+            <option value="">Todos os Blocos</option>
+            <option value="A">Bloco A</option>
+            <option value="B">Bloco B</option>
+            <option value="C">Bloco C</option>
+            <option value="D">Bloco D</option>
+          </select>
+          <input type="text" id="busca-residencia" placeholder="Buscar por morador ou unidade..." class="border border-slate-300 rounded-lg px-3 py-2 text-sm flex-1">
+          <button onclick="filtrarResidencias()" class="px-4 py-2 bg-slate-100 text-slate-700 rounded-lg hover:bg-slate-200 text-sm">
+            Buscar
+          </button>
+        </div>
+
+        <!-- Lista de Residências -->
+        <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+          <table class="w-full" id="tabela-residencias">
+            <thead class="bg-slate-50">
+              <tr>
+                <th class="text-left p-4 text-sm font-semibold text-slate-600">Unidade</th>
+                <th class="text-left p-4 text-sm font-semibold text-slate-600">Bloco</th>
+                <th class="text-left p-4 text-sm font-semibold text-slate-600">Morador</th>
+                <th class="text-left p-4 text-sm font-semibold text-slate-600">Telefone</th>
+                <th class="text-left p-4 text-sm font-semibold text-slate-600">Email</th>
+                <th class="text-left p-4 text-sm font-semibold text-slate-600">Ações</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y" id="lista-residencias">
+              <!-- Dados serão inseridos via JavaScript -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Modal de Cadastro de Residência -->
+      <div id="modal-residencia" class="fixed inset-0 bg-black/50 flex items-center justify-center hidden z-50">
+        <div class="bg-white rounded-xl p-6 max-w-md w-full">
+          <div class="flex justify-between items-center mb-4">
+            <h3 class="text-lg font-semibold">Cadastrar Residência</h3>
+            <button onclick="fecharModalResidencia()" class="text-slate-400 hover:text-slate-600">✕</button>
+          </div>
+          
+          <form id="form-residencia" onsubmit="salvarResidencia(event)" class="space-y-4">
+            <input type="hidden" id="residencia-id" value="">
+            
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-1">Bloco</label>
+              <select id="bloco" required class="w-full border border-slate-300 rounded-lg px-3 py-2">
+                <option value="">Selecione o bloco</option>
+                <option value="A">Bloco A</option>
+                <option value="B">Bloco B</option>
+                <option value="C">Bloco C</option>
+                <option value="D">Bloco D</option>
+              </select>
+            </div>
+            
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-1">Número da Unidade</label>
+              <input type="text" id="unidade" required placeholder="Ex: 101, 202..." class="w-full border border-slate-300 rounded-lg px-3 py-2">
+            </div>
+            
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-1">Nome do Morador</label>
+              <input type="text" id="morador" required placeholder="Nome completo" class="w-full border border-slate-300 rounded-lg px-3 py-2">
+            </div>
+            
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-1">Telefone</label>
+              <input type="tel" id="telefone" required placeholder="(11) 99999-9999" class="w-full border border-slate-300 rounded-lg px-3 py-2">
+            </div>
+            
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-1">Email</label>
+              <input type="email" id="email" required placeholder="morador@email.com" class="w-full border border-slate-300 rounded-lg px-3 py-2">
+            </div>
+            
+            <div class="flex gap-3 pt-4">
+              <button type="submit" class="flex-1 bg-emerald-600 text-white px-4 py-2 rounded-lg hover:bg-emerald-700">
+                Salvar
+              </button>
+              <button type="button" onclick="fecharModalResidencia()" class="flex-1 border border-slate-300 px-4 py-2 rounded-lg hover:bg-slate-50">
+                Cancelar
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- CONSUMO POR UNIDADE SECTION -->
+      <div id="consumo-section" class="hidden space-y-6">
+        <h2 class="text-xl font-semibold text-slate-800 mb-4">Consumo por Unidade</h2>
+        
+        <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+          <table class="w-full">
+            <thead class="bg-slate-50">
+              <tr>
+                <th class="text-left p-4 text-sm font-semibold text-slate-600">Unidade</th>
+                <th class="text-left p-4 text-sm font-semibold text-slate-600">Morador</th>
+                <th class="text-left p-4 text-sm font-semibold text-slate-600">Energia (kWh)</th>
+                <th class="text-left p-4 text-sm font-semibold text-slate-600">Água (m³)</th>
+                <th class="text-left p-4 text-sm font-semibold text-slate-600">Status</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y">
+              <tr>
+                <td class="p-4">Apt 101 - Bloco A</td>
+                <td class="p-4">Pedro Souza</td>
+                <td class="p-4">245</td>
+                <td class="p-4">12.5</td>
+                <td class="p-4"><span class="px-2 py-1 bg-green-100 text-green-600 rounded-full text-xs">Normal</span></td>
+              </tr>
+              <tr>
+                <td class="p-4">Apt 102 - Bloco A</td>
+                <td class="p-4">Ana Costa</td>
+                <td class="p-4">312</td>
+                <td class="p-4">15.8</td>
+                <td class="p-4"><span class="px-2 py-1 bg-yellow-100 text-yellow-600 rounded-full text-xs">Atenção</span></td>
+              </tr>
+              <tr>
+                <td class="p-4">Apt 201 - Bloco B</td>
+                <td class="p-4">Carlos Lima</td>
+                <td class="p-4">189</td>
+                <td class="p-4">9.2</td>
+                <td class="p-4"><span class="px-2 py-1 bg-green-100 text-green-600 rounded-full text-xs">Normal</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- COMPARATIVO SECTION -->
+      <div id="comparativo-section" class="space-y-6">
+        <h2 class="text-xl font-semibold text-slate-800 mb-4">📊 Comparativo de Consumo</h2>
+
+        <!-- MÉTRICAS PRINCIPAIS -->
+        <div class="grid md:grid-cols-3 gap-4">
+          <div class="bg-white rounded-xl p-4 shadow-sm">
+            <p class="text-sm text-slate-500">Consumo Médio Água (Março)</p>
+            <h3 class="text-2xl font-bold text-blue-600">22 m³</h3>
+            <p class="text-xs text-slate-400 mt-1">+8% em relação a Fevereiro</p>
+          </div>
+          <div class="bg-white rounded-xl p-4 shadow-sm">
+            <p class="text-sm text-slate-500">Consumo Médio Energia (Março)</p>
+            <h3 class="text-2xl font-bold text-yellow-500">240 kWh</h3>
+            <p class="text-xs text-slate-400 mt-1">-5% em relação a Fevereiro</p>
+          </div>
+          <div class="bg-white rounded-xl p-4 shadow-sm">
+            <p class="text-sm text-slate-500">Unidade com Maior Consumo</p>
+            <h3 class="text-lg font-bold text-red-500">Unidade 12</h3>
+            <p class="text-xs text-slate-400 mt-1">35 m³ | 310 kWh</p>
+          </div>
+        </div>
+
+        <!-- RANKING -->
+        <div class="bg-white rounded-xl p-6 shadow-sm">
+          <h3 class="font-semibold mb-4">🏆 Ranking de Consumo (Março)</h3>
+          <div class="space-y-2 text-sm text-slate-700">
+            <div class="flex justify-between"><span>🥇 Unidade 12</span><span class="font-semibold">35 m³ | 310 kWh</span></div>
+            <div class="flex justify-between"><span>🥈 Unidade 08</span><span class="font-semibold">28 m³ | 260 kWh</span></div>
+            <div class="flex justify-between"><span>🥉 Unidade 05</span><span class="font-semibold">24 m³ | 250 kWh</span></div>
+            <div class="flex justify-between"><span>Unidade 03</span><span class="font-semibold">18 m³ | 210 kWh</span></div>
+            <div class="flex justify-between"><span>Unidade 01 🌱</span><span class="font-semibold text-green-600">15 m³ | 190 kWh</span></div>
+          </div>
+        </div>
+
+        <!-- ALERTAS INTELIGENTES -->
+        <div class="bg-white rounded-xl p-6 shadow-sm">
+          <h3 class="font-semibold mb-4">🚨 Alertas Inteligentes</h3>
+          <div class="space-y-2 text-sm">
+            <p class="text-red-600">Possível vazamento detectado na Unidade 12 (consumo 40% acima da média).</p>
+            <p class="text-yellow-600">Unidade 08 apresentou aumento de 20% em relação ao mês anterior.</p>
+            <p class="text-green-600">Unidade 01 recebeu selo sustentável por consumo abaixo da média.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- COMUNICADOS SECTION -->
+      <div id="comunicados-section" class="hidden space-y-6">
+        <div class="flex justify-between items-center">
+          <h2 class="text-xl font-semibold text-slate-800">Comunicados</h2>
+          <button onclick="novoComunicado()" class="px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 flex items-center gap-2">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+            </svg>
+            Novo Comunicado
+          </button>
+        </div>
+        
+        <div class="space-y-3">
+          <div class="bg-white p-4 rounded-xl shadow-sm">
+            <div class="flex justify-between items-start">
+              <div>
+                <h4 class="font-semibold text-slate-800">Manutenção programada</h4>
+                <p class="text-sm text-slate-600 mt-1">Neste sábado haverá manutenção na caixa d'água das 8h às 12h.</p>
+                <p class="text-xs text-slate-400 mt-2">Enviado: 15/06/2024</p>
+              </div>
+              <div class="flex gap-2">
+                <button class="text-blue-600 hover:text-blue-800">✏️</button>
+                <button class="text-red-600 hover:text-red-800">🗑️</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RELATÓRIOS SECTION -->
+      <div id="relatorios-section" class="hidden space-y-6">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <h2 class="text-xl font-semibold text-slate-800">📄 Relatórios Estratégicos</h2>
+          <div class="flex gap-3">
+            <select class="border border-slate-300 rounded-lg px-3 py-2 text-sm">
+              <option>Junho/2024</option>
+              <option>Maio/2024</option>
+              <option>Abril/2024</option>
+            </select>
+            <button onclick="gerarRelatorio()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-sm transition">
+              Gerar Relatório
+            </button>
+          </div>
+        </div>
+
+        <!-- RESUMO GERAL -->
+        <div class="bg-white p-6 rounded-xl shadow-sm">
+          <h3 class="font-semibold text-slate-800 mb-4">Resumo Geral</h3>
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-4 text-sm">
+            <div><p class="text-slate-500">Água Total</p><p class="text-lg font-bold text-blue-600">420 m³</p></div>
+            <div><p class="text-slate-500">Energia Total</p><p class="text-lg font-bold text-yellow-500">4.200 kWh</p></div>
+            <div><p class="text-slate-500">Receita Gerada</p><p class="text-lg font-bold text-emerald-600">R$ 8.750,00</p></div>
+            <div><p class="text-slate-500">Inadimplência</p><p class="text-lg font-bold text-red-600">20%</p></div>
+          </div>
+        </div>
+
+        <!-- RELATÓRIOS DISPONÍVEIS -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="bg-white p-6 rounded-xl shadow-sm space-y-4">
+            <h3 class="font-semibold text-slate-800">📅 Relatório Mensal</h3>
+            <p class="text-sm text-slate-500">Resumo detalhado de consumo, faturamento e inadimplência do mês selecionado.</p>
+            <div class="flex gap-3">
+              <button onclick="visualizarRelatorio()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm transition">Visualizar</button>
+              <button onclick="exportarPDF()" class="border border-slate-300 px-4 py-2 rounded-lg text-sm hover:bg-slate-100 transition">Exportar PDF</button>
+              <button onclick="exportarExcel()" class="border border-slate-300 px-4 py-2 rounded-lg text-sm hover:bg-slate-100 transition">Exportar Excel</button>
+            </div>
+          </div>
+          <div class="bg-white p-6 rounded-xl shadow-sm space-y-4">
+            <h3 class="font-semibold text-slate-800">📊 Comparativo Anual</h3>
+            <p class="text-sm text-slate-500">Comparação de consumo e receitas entre anos diferentes.</p>
+            <div class="flex gap-3">
+              <button onclick="gerarComparativoAnual()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg text-sm transition">Gerar Comparativo</button>
+              <button class="border border-slate-300 px-4 py-2 rounded-lg text-sm hover:bg-slate-100 transition">Exportar PDF</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- INDICADORES DE TENDÊNCIA -->
+        <div class="bg-white p-6 rounded-xl shadow-sm">
+          <h3 class="font-semibold text-slate-800 mb-4">📈 Indicadores Inteligentes</h3>
+          <div class="space-y-2 text-sm">
+            <p class="text-blue-600">Consumo de água aumentou 8% em relação ao mês anterior.</p>
+            <p class="text-yellow-600">Consumo de energia reduziu 5%.</p>
+            <p class="text-emerald-600">Receita cresceu 12% após ajuste tarifário.</p>
+          </div>
+        </div>
+
+        <!-- RECOMENDAÇÕES -->
+        <div class="bg-white p-6 rounded-xl shadow-sm">
+          <h3 class="font-semibold text-slate-800 mb-4">🧠 Recomendações do Sistema</h3>
+          <ul class="text-sm space-y-2 text-slate-600 list-disc list-inside">
+            <li>Investigar possível vazamento na Unidade 12.</li>
+            <li>Enviar lembrete de pagamento para unidades inadimplentes.</li>
+            <li>Manter campanha de uso consciente.</li>
+            <li>Reavaliar contrato de fornecimento de energia.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- ==================== PROPOSTAS SECTION (NOVA) ==================== -->
+      <div id="propostas-section" class="hidden space-y-6">
+        <div class="flex justify-between items-center">
+          <h2 class="text-xl font-semibold text-slate-800">💡 Propor Melhoria para a Plataforma</h2>
+        </div>
+        
+        <!-- Formulário de proposta -->
+        <div class="bg-white rounded-xl p-6 shadow-sm">
+          <h3 class="font-semibold text-slate-800 mb-4">Nova Proposta</h3>
+          <form id="form-proposta-sindico" class="space-y-4">
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-1">Título da melhoria</label>
+              <input type="text" id="proposta-titulo" required 
+                     class="w-full border border-slate-300 rounded-lg px-3 py-2"
+                     placeholder="Ex: App mobile, Notificação por WhatsApp...">
+            </div>
+            
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-1">Descrição detalhada</label>
+              <textarea id="proposta-descricao" required rows="3"
+                        class="w-full border border-slate-300 rounded-lg px-3 py-2"
+                        placeholder="Explique a melhoria e por que ela é importante..."></textarea>
+            </div>
+            
+           <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+  <!-- NOVO: Porte em vez de Custo -->
+  <div>
+    <label class="block text-sm font-medium text-slate-700 mb-1">Porte da funcionalidade</label>
+    <select id="proposta-porte" required class="w-full border border-slate-300 rounded-lg px-3 py-2">
+      <option value="">Selecione...</option>
+      <option value="pequeno">Pequeno (ex: alterar cor, texto)</option>
+      <option value="medio">Médio (ex: nova tela, relatório)</option>
+      <option value="grande">Grande (ex: app mobile, integração)</option>
+    </select>
+    <p class="text-xs text-slate-400 mt-1">Escolha baseado no tamanho da mudança</p>
+  </div>
+  
+  <div>
+    <label class="block text-sm font-medium text-slate-700 mb-1">Impacto (1 a 5)</label>
+    <input type="number" id="proposta-impacto" required min="1" max="5"
+           class="w-full border border-slate-300 rounded-lg px-3 py-2"
+           placeholder="1 a 5">
+    <p class="text-xs text-slate-400 mt-1">1 = baixo, 5 = alto</p>
+  </div>
+  
+  <div>
+    <label class="block text-sm font-medium text-slate-700 mb-1">Risco (1 a 5)</label>
+    <input type="number" id="proposta-risco" required min="1" max="5"
+           class="w-full border border-slate-300 rounded-lg px-3 py-2"
+           placeholder="1 a 5">
+    <p class="text-xs text-slate-400 mt-1">1 = baixo, 5 = alto</p>
+  </div>
+</div>
+            
+            <button type="submit" class="px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700">
+              Enviar Proposta
+            </button>
+          </form>
+        </div>
+        
+        <!-- Histórico de propostas do síndico -->
+        <h3 class="text-lg font-semibold text-slate-800 mt-6">📋 Minhas Propostas Enviadas</h3>
+        <div id="historico-propostas" class="space-y-3">
+          <!-- Será preenchido via JavaScript -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hide">
+    <div class="toast-content">
+      <div class="toast-icon">✓</div>
+      <div class="toast-message"></div>
+    </div>
+    <button class="toast-close" onclick="closeToast()">×</button>
+    <div class="toast-progress"></div>
+  </div>
+
+  <!-- Funções do Síndico -->
+  <script>
+    // ==================== FUNÇÕES DO SÍNDICO ====================
+    
+    // Array para armazenar as residências
+    let residencias = [
+      {
+        id: 1,
+        bloco: 'A',
+        unidade: '101',
+        morador: 'João Silva',
+        telefone: '(11) 99999-9999',
+        email: 'joao.silva@email.com'
+      },
+      {
+        id: 2,
+        bloco: 'B',
+        unidade: '204',
+        morador: 'Maria Oliveira',
+        telefone: '(11) 98888-8888',
+        email: 'maria.oliveira@email.com'
+      },
+      {
+        id: 3,
+        bloco: 'C',
+        unidade: '102',
+        morador: 'Carlos Santos',
+        telefone: '(11) 97777-7777',
+        email: 'carlos.santos@email.com'
+      }
+    ];
+    
+    // Função de logout
+    function logout() {
+      sessionStorage.removeItem('currentUser');
+      window.location.href = 'index.html';
+    }
+    
+    // Função para mostrar seções (MODIFICADA para incluir 'propostas')
+    function showSection(section) {
+      // Esconde todas as seções
+      const sections = ['dashboard', 'residencias', 'consumo', 'comparativo', 'comunicados', 'relatorios', 'propostas'];
+      sections.forEach(s => {
+        const element = document.getElementById(`${s}-section`);
+        if (element) element.classList.add('hidden');
+      });
+      
+      // Mostra a seção selecionada
+      const selectedSection = document.getElementById(`${section}-section`);
+      if (selectedSection) selectedSection.classList.remove('hidden');
+      
+      // Atualiza título
+      const titles = {
+        'dashboard': 'Dashboard do Condomínio',
+        'residencias': 'Gerenciar Residências',
+        'consumo': 'Consumo por Unidade',
+        'comparativo': 'Comparativo',
+        'comunicados': 'Comunicados',
+        'relatorios': 'Relatórios',
+        'propostas': 'Propor Melhoria'
+      };
+      document.getElementById('page-title').innerHTML = titles[section] || 'EcoHouse';
+      
+      // Se for a seção de residências, atualiza a lista
+      if (section === 'residencias') {
+        atualizarListaResidencias();
+      }
+      // Se for a seção de propostas, atualiza o histórico
+      else if (section === 'propostas') {
+        if (typeof atualizarHistoricoPropostas === 'function') {
+          atualizarHistoricoPropostas();
+        }
+      }
+    }
+    
+    // Funções do modal de residência
+    function abrirModalResidencia() {
+      document.getElementById('modal-residencia').classList.remove('hidden');
+      document.getElementById('form-residencia').reset();
+      document.getElementById('residencia-id').value = '';
+    }
+    
+    function fecharModalResidencia() {
+      document.getElementById('modal-residencia').classList.add('hidden');
+    }
+    
+    // Função para salvar residência
+    function salvarResidencia(event) {
+      event.preventDefault();
+      
+      const id = document.getElementById('residencia-id').value;
+      const residencia = {
+        id: id ? parseInt(id) : Date.now(),
+        bloco: document.getElementById('bloco').value,
+        unidade: document.getElementById('unidade').value,
+        morador: document.getElementById('morador').value,
+        telefone: document.getElementById('telefone').value,
+        email: document.getElementById('email').value
+      };
+      
+      if (id) {
+        // Editar existente
+        const index = residencias.findIndex(r => r.id === parseInt(id));
+        if (index !== -1) {
+          residencias[index] = residencia;
+        }
+        mostrarToast('Residência atualizada com sucesso!');
+      } else {
+        // Nova residência
+        residencias.push(residencia);
+        mostrarToast('Residência cadastrada com sucesso!');
+      }
+      
+      fecharModalResidencia();
+      atualizarListaResidencias();
+    }
+    
+    // Função para editar residência
+    function editarResidencia(id) {
+      const residencia = residencias.find(r => r.id === id);
+      if (residencia) {
+        document.getElementById('residencia-id').value = residencia.id;
+        document.getElementById('bloco').value = residencia.bloco;
+        document.getElementById('unidade').value = residencia.unidade;
+        document.getElementById('morador').value = residencia.morador;
+        document.getElementById('telefone').value = residencia.telefone;
+        document.getElementById('email').value = residencia.email;
+        abrirModalResidencia();
+      }
+    }
+    
+    // Função para excluir residência
+    function excluirResidencia(id) {
+      if (confirm('Tem certeza que deseja excluir esta residência?')) {
+        residencias = residencias.filter(r => r.id !== id);
+        atualizarListaResidencias();
+        mostrarToast('Residência excluída com sucesso!');
+      }
+    }
+    
+    // Função para atualizar a lista de residências na tabela
+    function atualizarListaResidencias() {
+      const tbody = document.getElementById('lista-residencias');
+      const filtroBloco = document.getElementById('filtro-bloco')?.value || '';
+      const busca = document.getElementById('busca-residencia')?.value?.toLowerCase() || '';
+      
+      let residenciasFiltradas = residencias;
+      
+      if (filtroBloco) {
+        residenciasFiltradas = residenciasFiltradas.filter(r => r.bloco === filtroBloco);
+      }
+      
+      if (busca) {
+        residenciasFiltradas = residenciasFiltradas.filter(r => 
+          r.morador.toLowerCase().includes(busca) || 
+          r.unidade.toLowerCase().includes(busca)
+        );
+      }
+      
+      if (residenciasFiltradas.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="p-4 text-center text-slate-500">Nenhuma residência cadastrada</td></tr>';
+        return;
+      }
+      
+      tbody.innerHTML = residenciasFiltradas.map(residencia => `
+        <tr>
+          <td class="p-4">Apt ${residencia.unidade}</td>
+          <td class="p-4">Bloco ${residencia.bloco}</td>
+          <td class="p-4">${residencia.morador}</td>
+          <td class="p-4">${residencia.telefone}</td>
+          <td class="p-4">${residencia.email}</td>
+          <td class="p-4">
+            <button onclick="editarResidencia(${residencia.id})" class="text-blue-600 hover:text-blue-800 mr-2">✏️</button>
+            <button onclick="excluirResidencia(${residencia.id})" class="text-red-600 hover:text-red-800">🗑️</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+    
+    // Função para filtrar residências
+    function filtrarResidencias() {
+      atualizarListaResidencias();
+    }
+    
+    // Função para novo comunicado
+    function novoComunicado() {
+      alert('Funcionalidade em desenvolvimento');
+    }
+    
+    // Função para fechar toast
+    function closeToast() {
+      const toast = document.getElementById('toast');
+      toast.classList.remove('show');
+      toast.classList.add('hide');
+    }
+    
+    // Função para mostrar toast
+    function mostrarToast(mensagem) {
+      const toast = document.getElementById('toast');
+      const toastMessage = toast.querySelector('.toast-message');
+      toastMessage.textContent = mensagem;
+      toast.classList.remove('hide');
+      toast.classList.add('show');
+      
+      setTimeout(() => {
+        closeToast();
+      }, 3000);
+    }
+    
+    // Inicialização quando a página carrega
+    document.addEventListener('DOMContentLoaded', () => {
+      console.log('🚀 Página do síndico carregada');
+      
+      if (window.currentUser) {
+        // Atualiza informações na tela
+        document.getElementById('welcome-message').innerHTML = `Bem-vindo, ${window.currentUser.name}`;
+        document.getElementById('user-role').innerHTML = window.currentUser.condominio || 'Síndico';
+        document.getElementById('current-date').innerHTML = new Date().toLocaleDateString('pt-BR', { 
+          weekday: 'long', 
+          year: 'numeric', 
+          month: 'long', 
+          day: 'numeric' 
+        });
+      }
+      
+      // Inicializa a lista de residências
+      atualizarListaResidencias();
+    });
+    
+    // Expõe funções globalmente
+    window.showSection = showSection;
+    window.logout = logout;
+    window.closeToast = closeToast;
+    window.novoComunicado = novoComunicado;
+    window.abrirModalResidencia = abrirModalResidencia;
+    window.fecharModalResidencia = fecharModalResidencia;
+    window.salvarResidencia = salvarResidencia;
+    window.editarResidencia = editarResidencia;
+    window.excluirResidencia = excluirResidencia;
+    window.filtrarResidencias = filtrarResidencias;
+
+    // RELATÓRIOS
+    window.visualizarRelatorio = visualizarRelatorio;
+    window.exportarPDF = exportarPDF;
+    window.exportarExcel = exportarExcel;
+    window.gerarComparativoAnual = gerarComparativoAnual;
+
+    //teste com alert
+    function visualizarRelatorio() {
+      alert("Relatório gerado!");
+    }
+
+    function exportarPDF() {
+      alert("PDF gerado!");
+    }
+
+    function exportarExcel() {
+      alert("Excel gerado!");
+    }
+
+    function gerarComparativoAnual() {
+      alert("Comparativo gerado!");
+    }
+
+    // ==================== FUNÇÕES PARA PROPOSTAS (SÍNDICO) ====================
+
+    // Enviar proposta
+    // Enviar proposta
+document.getElementById('form-proposta-sindico')?.addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const dados = {
+        titulo: document.getElementById('proposta-titulo').value,
+        descricao: document.getElementById('proposta-descricao').value,
+        porte: document.getElementById('proposta-porte').value, // MUDOU de 'custo' para 'porte'
+        impacto: parseInt(document.getElementById('proposta-impacto').value),
+        risco: parseInt(document.getElementById('proposta-risco').value)
+    };
+    
+    // Verifica se a função criarProposta existe
+    if (typeof window.criarProposta === 'function') {
+        const proposta = window.criarProposta(dados);
+        mostrarToast('Proposta enviada com sucesso! O administrador irá avaliar.');
+        e.target.reset();
+        atualizarHistoricoPropostas();
+    } else {
+        mostrarToast('Erro: função criarProposta não disponível');
+        console.error('Função window.criarProposta não encontrada');
+    }
+});
+
+    // Atualizar histórico
+    function atualizarHistoricoPropostas() {
+        const container = document.getElementById('historico-propostas');
+        if (!container) return;
+        
+        // Verifica se window.propostas existe
+        if (!window.propostas || !Array.isArray(window.propostas)) {
+            container.innerHTML = '<p class="text-center py-8 text-slate-400">Nenhuma proposta enviada ainda.</p>';
+            return;
+        }
+        
+        const minhasPropostas = window.propostas.filter(p => p.sindicoEmail === window.currentUser?.email);
+        
+        if (minhasPropostas.length === 0) {
+            container.innerHTML = '<p class="text-center py-8 text-slate-400">Você ainda não enviou nenhuma proposta.</p>';
+            return;
+        }
+        
+        minhasPropostas.sort((a, b) => b.id - a.id);
+        
+        container.innerHTML = minhasPropostas.map(p => {
+            let corStatus = '';
+            if (p.status.includes('APROVADO')) corStatus = 'text-green-600 bg-green-100';
+            else if (p.status === 'REPROVADO') corStatus = 'text-red-600 bg-red-100';
+            else if (p.status.includes('AGUARDANDO')) corStatus = 'text-yellow-600 bg-yellow-100';
+            else corStatus = 'text-blue-600 bg-blue-100';
+            
+            return `
+                <div class="bg-white rounded-xl p-4 shadow-sm">
+                    <div class="flex justify-between items-start">
+                        <h4 class="font-semibold text-slate-800">${p.titulo}</h4>
+                        <span class="px-2 py-1 text-xs rounded-full ${corStatus}">${p.status}</span>
+                    </div>
+                    <p class="text-sm text-slate-600 mt-2">${p.descricao}</p>
+                    <div class="grid grid-cols-3 gap-2 mt-3 text-sm">
+                        <div><span class="text-slate-400">Impacto:</span> ${p.impacto}/5</div>
+                        <div><span class="text-slate-400">Risco:</span> ${p.risco}/5</div>
+                    </div>
+                    <div class="mt-2 p-2 bg-slate-50 rounded text-sm">
+                        <span class="font-medium">Prioridade:</span> ${p.prioridade}<br>
+                        <span class="font-medium">Justificativa:</span> ${p.justificativa}
+                    </div>
+                    <div class="mt-2 text-xs text-slate-400">
+                        Enviada em: ${p.dataEnvio}
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+  </script>
+</body>
+</html>
